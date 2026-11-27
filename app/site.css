@@ -50,7 +50,7 @@ h1 {font-size:clamp(34px,4vw,55px);font-weight:760;letter-spacing:-.065em;line-h
 .filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end;gap:12px;margin-top:18px}
 .filters[hidden] {display:none}
 .filters label,.report label {display:grid;gap:5px;font-size:14px}
-.filters input {min-width:0;border:1px solid var(--edge);border-radius:9px;background:var(--raised);height:42px;padding:8px}
+.filters input,.report input {min-width:0;border:1px solid var(--edge);border-radius:9px;background:var(--raised);height:42px;padding:8px}
 .results-bar {margin-block:20px 16px}
 .results-bar h2,.detail-card h2 {font-size:22px;letter-spacing:-.035em}
 .results-bar small,.room small,figcaption {color:var(--muted)}

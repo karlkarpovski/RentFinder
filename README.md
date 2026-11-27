@@ -1,6 +1,6 @@
 # RentFinder
 
-RentFinder is a student rental discovery prototype for Đà Nẵng, Vietnam. This first phase uses four fictional listings and illustrative interior photos. Availability is unknown. The sample source and reporting flow are for local testing.
+RentFinder is a student rental discovery prototype for Đà Nẵng, Vietnam. The included source provides four fictional listings and illustrative interior photos. The sample source and reporting flow are for local testing.
 
 ## Start locally
 
@@ -11,7 +11,24 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Run `npm test` for the search tests, `npm run check` for TypeScript, and `npm run build` followed by `npm start` for a production-mode smoke test. Phase 1 requires no environment variables.
+Open [http://localhost:3000](http://localhost:3000). With no database URL, the app serves the bundled demo catalog. Run `npm test` for the unit tests, `npm run db:generate` and `npm run check` for TypeScript, and `npm run build` followed by `npm start` for a production-mode smoke test.
+
+## Run with PostgreSQL
+
+1. Copy `.env.example` to `.env`, then set `INGEST_DEMO_FIXTURES=true` to opt into the demo source.
+2. Run `docker compose up -d --wait postgres` and `npm run db:migrate`.
+3. Run `npm run ingest:fixtures` to enqueue the demo import, then `npm run ingest:once` to process it. Later runs update the same source/listing pair and preserve its first-discovered date.
+4. Run `npm run dev`. The app and `GET /api/listings` and `GET /api/listings/:id` read PostgreSQL when `DATABASE_URL` is set. An empty or unavailable database stays visible as an empty state or error. Discovery currently filters the latest 500 enabled-source records.
+
+Run `npm run worker` in a separate terminal for continuous queue polling. Use `npm run ingest:fixtures` whenever you want to enqueue another demo scan. Queue rows, retries, and attempt outcomes survive worker restarts. See the [source integration guide](docs/sources.md) for review and operations.
+
+### Deploy
+
+Install dependencies and run `npm run build` on the build host. Provision PostgreSQL separately, set `DATABASE_URL` on the release, web, and worker services, and run `npm run db:migrate` as the release step. Start the web process with `npm start` and the worker with `npm run worker`. The worker needs the TypeScript source and generated Prisma client from the build. Keep the local Compose credentials confined to local development. Configure secrets through the deployment environment.
+
+### Test PostgreSQL ingestion
+
+Create a disposable database named `rentfinder_test`. In the test shell, point both `DATABASE_URL` and `TEST_DATABASE_URL` to that database. Run `npm run db:generate`, `npm run db:migrate`, and `node --test tests/ingestion.integration.ts`.
 
 ## Explore the prototype
 
@@ -24,7 +41,7 @@ Open [http://localhost:3000](http://localhost:3000). Run `npm test` for the sear
 ## Architecture and implementation plan
 
 1. **Discovery.** A Next.js App Router frontend consumes typed fixtures and a shared search module. Local storage handles bookmarks and report previews. The room list stays beside a campus diagram on desktop and switches by tab on mobile. The sage and teal surfaces use inset search fields, raised listing cards, and visible control borders.
-2. **Persistence and ingestion.** Add Prisma and PostgreSQL migrations and local Docker Compose. Run a separate worker with a durable queue, typed connector contract, fixture importer, listing-link submission and source-level freshness rules. Add a live adapter after its access and reuse rights are established.
+2. **Persistence and ingestion.** Prisma stores the catalog, queue, attempts, provenance, and duplicate candidates in PostgreSQL. The separate worker imports fixture pages and applies source-level freshness rules. The submission API queues allowlisted links for manual review. A live adapter requires documented access and reuse rights.
 3. **Maps and operations.** Replace the schematic through a map provider interface. Add coverage-aware geocoding, server-side reports, stale and duplicate review, and authenticated and authorized administration.
 4. **Hardening.** Validate ingestion and authorization, verify accessibility and performance against the production stack, and document deployment and source operations.
 

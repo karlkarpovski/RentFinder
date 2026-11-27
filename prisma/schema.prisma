@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Availability {
+  UNKNOWN
+  AVAILABLE
+  UNAVAILABLE
+  STALE
+}
+
+enum LocationPrecision {
+  EXACT
+  APPROXIMATE
+  AREA_ONLY
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum Observation {
+  SEEN
+  NOT_FOUND
+  EXPLICIT_UNAVAILABLE
+}
+
+enum ReviewStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model Source {
+  id            String @id
+  name          String
+  enabled       Boolean @default(false)
+  isDemo        Boolean @default(false)
+  staleAfterDays Int @default(14)
+  cursor        String?
+  lastSuccessAt DateTime?
+  listings      Listing[]
+  jobs          IngestionJob[]
+}
+
+model Listing {
+  id               String @id
+  sourceId         String
+  source           Source @relation(fields: [sourceId], references: [id])
+  externalId       String
+  originalUrl      String
+  canonicalUrl     String
+  title            String
+  normalizedTitle  String
+  description      String?
+  monthlyRent      Int?
+  currency         String @default("VND")
+  originalPrice    String?
+  deposit          Int?
+  additionalCharges String?
+  area             Float?
+  originalArea     String?
+  roomType         String?
+  amenities        String[]
+  address          String?
+  district         String?
+  normalizedDistrict String?
+  campus           Int?
+  latitude         Float?
+  longitude        Float?
+  locationPrecision LocationPrecision
+  publishedAt      DateTime?
+  firstDiscoveredAt DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  lastCheckedAt    DateTime
+  lastSeenAt       DateTime
+  observation      Observation
+  availability     Availability
+  imageReferences  String[]
+  provenance       Json
+  duplicateGroupId String?
+  duplicateGroup   DuplicateGroup? @relation(fields: [duplicateGroupId], references: [id])
+  leftCandidates   DuplicateCandidate[] @relation("Left")
+  rightCandidates  DuplicateCandidate[] @relation("Right")
+
+  @@unique([sourceId, externalId])
+  @@index([canonicalUrl])
+  @@index([normalizedTitle, normalizedDistrict, monthlyRent])
+  @@index([sourceId, lastSeenAt])
+}
+
+model DuplicateGroup {
+  id       String @id @default(cuid())
+  listings Listing[]
+}
+
+model DuplicateCandidate {
+  leftId       String
+  rightId      String
+  left         Listing @relation("Left", fields: [leftId], references: [id], onDelete: Cascade)
+  right        Listing @relation("Right", fields: [rightId], references: [id], onDelete: Cascade)
+  confidence   Float
+  reason       String
+  status       ReviewStatus @default(PENDING)
+  discoveredAt DateTime @default(now())
+
+  @@id([leftId, rightId])
+}
+
+model IngestionJob {
+  id          String @id @default(cuid())
+  sourceId    String
+  source      Source @relation(fields: [sourceId], references: [id])
+  status      JobStatus @default(QUEUED)
+  attempts    Int @default(0)
+  scheduledAt DateTime @default(now())
+  leaseUntil  DateTime?
+  finishedAt  DateTime?
+  createdAt   DateTime @default(now())
+  imported    Int?
+  runs        IngestionAttempt[]
+
+  @@index([status, scheduledAt])
+  @@index([sourceId, status])
+}
+
+model IngestionAttempt {
+  jobId      String
+  attempt    Int
+  job        IngestionJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  startedAt  DateTime @default(now())
+  finishedAt DateTime?
+  outcome    String?
+  message    String?
+
+  @@id([jobId, attempt])
+}
+
+model LinkSubmission {
+  id           String @id @default(cuid())
+  canonicalUrl String @unique
+  status       ReviewStatus @default(PENDING)
+  submittedAt  DateTime @default(now())
+}
+
+model RequestBudget {
+  key         String @id
+  windowStart DateTime
+  count       Int
+}

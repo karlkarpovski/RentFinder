@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: rentfinder
+      POSTGRES_PASSWORD: rentfinder_dev
+      POSTGRES_DB: rentfinder
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rentfinder -d rentfinder"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  postgres-data:

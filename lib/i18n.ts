@@ -6,6 +6,23 @@ export function localeFrom(value: unknown): Locale {
 }
 
 export const messages: Record<string, readonly [string, string]> = {
+  "{source} · Checked {date}": ["{source} · Đã kiểm tra {date}", "{source} · Проверено {date}"],
+  "Reported available": ["Nguồn báo còn phòng", "Источник сообщает, что жильё доступно"],
+  "Reported unavailable": ["Nguồn báo hết phòng", "Источник сообщает, что жильё недоступно"],
+  "Stale": ["Đã lâu chưa cập nhật", "Давно не обновлялось"],
+  "Exact": ["Chính xác", "Точный"],
+  "Area only": ["Chỉ có khu vực", "Известен только район"],
+  "Some values need review": ["Một số giá trị cần kiểm tra", "Некоторые данные требуют проверки"],
+  "See source": ["Xem nguồn", "См. источник"],
+  "Open original post": ["Mở tin đăng gốc", "Открыть оригинал объявления"],
+  "Suggest a listing": ["Đề xuất tin cho thuê", "Предложить объявление"],
+  "Listing link": ["Liên kết tin đăng", "Ссылка на объявление"],
+  "Send for review": ["Gửi để xem xét", "Отправить на проверку"],
+  "Sending…": ["Đang gửi…", "Отправка…"],
+  "Link queued for review.": ["Đã lưu liên kết để xem xét.", "Ссылка отправлена на проверку."],
+  "Enter a listing link from a supported website.": ["Nhập liên kết từ một trang web được hỗ trợ.", "Укажите ссылку на объявление с поддерживаемого сайта."],
+  "Too many submissions. Try again in a minute.": ["Quá nhiều lượt gửi. Hãy thử lại sau một phút.", "Слишком много запросов. Повторите через минуту."],
+  "Link submissions are temporarily unavailable.": ["Tính năng gửi liên kết tạm thời không khả dụng.", "Отправка ссылок временно недоступна."],
   "Đà Nẵng": ["Đà Nẵng", "Дананг"],
   "Vietnam": ["Việt Nam", "Вьетнам"],
   "UEd · University of Da Nang": ["Đại học Sư phạm · Đại học Đà Nẵng", "UEd · Педагогический университет Дананга"],

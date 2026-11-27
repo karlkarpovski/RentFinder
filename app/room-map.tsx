@@ -2,7 +2,7 @@
 import { decimal, localeFrom, translator } from "../lib/i18n";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
-import { destination, money, rooms } from "../lib/listings";
+import { destination, money, type Room } from "../lib/listings";
 
 const north = 16.09, south = 16.05, west = 108.14, east = 108.21;
 const pos = (lat: number, lng: number) => ({
@@ -11,7 +11,7 @@ const pos = (lat: number, lng: number) => ({
 });
 
 export default function RoomMap({ listings, query, pick }: {
-  listings: typeof rooms; query: string; pick: (value: string) => void;
+  listings: Room[]; query: string; pick: (value: string) => void;
 }) {
   const parameters = new URLSearchParams(query);
   const locale = localeFrom(parameters.get("lang"));
@@ -43,7 +43,7 @@ export default function RoomMap({ listings, query, pick }: {
         pick(lat.toFixed(5) + "," + lng.toFixed(5));
       }}/>
       {origin && <span className="origin" style={pos(origin.lat, origin.lng)} title={t(origin.name)} aria-label={t(origin.name)}>◆</span>}
-      {listings.map(room => <Link className="pin" key={room.id} href={"/room/" + room.id + (query ? "?" + query : "")} style={pos(room.lat,room.lng)} aria-label={t(room.title) + ", " + money(room.rent, locale)}>
+      {listings.map(room => room.coordinates && <Link className="pin" key={room.id} href={"/room/" + room.id + (query ? "?" + query : "")} style={pos(room.coordinates.lat,room.coordinates.lng)} aria-label={t(room.title) + ", " + money(room.rent, locale)}>
         {room.rent === null ? t("Unknown") : t("{amount}m ₫", { amount: decimal(locale, room.rent / 1000000) })}
       </Link>)}
     </div>
