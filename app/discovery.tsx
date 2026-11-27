@@ -6,6 +6,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { decimal, localeFrom, resultCount, translator } from "../lib/i18n";
 import { SubmitLink } from "./submit-link";
+import { LocationPicker } from "./location-picker";
+import type { TileProvider } from "../lib/maps";
 import { LanguagePicker } from "./language-picker";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, Bookmark, Building2, Columns2, House, List, MapPin, Search, SlidersHorizontal } from "lucide-react";
@@ -38,7 +40,7 @@ function useSavedRooms() {
   return { saved, ready, toggle };
 }
 
-export default function Discovery({ catalog, submissionEnabled }: { catalog: Room[]; submissionEnabled: boolean }) {
+export default function Discovery({ catalog, submissionEnabled, mapProvider }: { catalog: Room[]; submissionEnabled: boolean; mapProvider: TileProvider }) {
   const query = useSearchParams().toString();
   const p = new URLSearchParams(query);
   const formQuery = new URLSearchParams(query);
@@ -99,8 +101,8 @@ export default function Discovery({ catalog, submissionEnabled }: { catalog: Roo
             <button type="button" className="filter-toggle" aria-expanded={filters} aria-controls="more-filters" onClick={() => setFilters(!filters)}><SlidersHorizontal size={18} aria-hidden="true"/> {t("Filters")}</button>
           </div>
           <div className="campus-row"><Building2 size={17} aria-hidden="true"/><span>{t("Distance from")}</span>
-            {campuses.map((campus,i) => <button key={campus.name} type="button" aria-pressed={origin?.name === campus.name} onClick={() => change({campus:origin?.name === campus.name ? "" : String(i),point:""})}>{t(campus.name).split(" · ")[0]}</button>)}
-            {p.has("point") && <button type="button" onClick={() => change({point:""})}>{t("Clear map location")}</button>}
+            {campuses.map((campus,i) => <button key={campus.name} type="button" aria-pressed={origin?.name === campus.name} onClick={() => change({campus:origin?.name === campus.name ? "" : String(i),point:"",location:""})}>{t(campus.name).split(" · ")[0]}</button>)}
+            {(p.has("point") || p.has("location")) && <button type="button" onClick={() => change({point:"",location:""})}>{t("Clear map location")}</button>}
           </div>
           <div className="filters" id="more-filters" hidden={!filters}>
             <label>{t("Minimum rent (₫)")}<input name="min" type="number" min="0" defaultValue={p.get("min") ?? ""}/></label>
@@ -111,6 +113,7 @@ export default function Discovery({ catalog, submissionEnabled }: { catalog: Roo
             <button className="primary" type="submit">{t("Apply filters")}</button>
           </div>
         </form>}
+        {page === "discover" && <LocationPicker locale={locale} select={location => change({ location, campus:"", point:"" })}/>}
         {submissionEnabled && page === "discover" && <SubmitLink locale={locale}/>}
       </section>
       <div className="results-bar">
@@ -151,7 +154,7 @@ export default function Discovery({ catalog, submissionEnabled }: { catalog: Roo
             </div>
           </article>)}
         </section>
-        {page === "discover" && <RoomMap listings={listings} query={query} pick={point => change({point,campus:""})}/>}
+        {page === "discover" && <RoomMap listings={listings} query={query} provider={mapProvider} pick={point => change({point,campus:"",location:""})}/>}
       </div>
     </main>
   </>;

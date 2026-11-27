@@ -32,7 +32,7 @@ function summarize(row: Listing & { source: Source }): Room {
 export async function getCatalog() {
   if (!databaseConfigured()) return demoCatalog;
   const rows = await database().listing.findMany({
-    where: { source: { enabled: true } }, include: { source: true },
+    where: { source: { enabled: true }, hiddenAt: null }, include: { source: true },
     orderBy: [{ firstDiscoveredAt: "desc" }, { id: "asc" }], take: 500,
   });
   return rows.map(summarize);
@@ -41,7 +41,7 @@ export async function getCatalog() {
 export async function getRoom(id: string) {
   if (!databaseConfigured()) return demoCatalog.find(room => room.id === id) ?? null;
   const row = await database().listing.findFirst({
-    where: { id, source: { enabled: true } }, include: { source: true },
+    where: { id, source: { enabled: true }, hiddenAt: null }, include: { source: true },
   });
   return row ? summarize(row) : null;
 }

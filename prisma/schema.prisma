@@ -92,6 +92,8 @@ model Listing {
   duplicateGroup   DuplicateGroup? @relation(fields: [duplicateGroupId], references: [id])
   leftCandidates   DuplicateCandidate[] @relation("Left")
   rightCandidates  DuplicateCandidate[] @relation("Right")
+  hiddenAt         DateTime?
+  reports          ListingReport[]
 
   @@unique([sourceId, externalId])
   @@index([canonicalUrl])
@@ -157,4 +159,16 @@ model RequestBudget {
   key         String @id
   windowStart DateTime
   count       Int
+}
+
+model ListingReport {
+  id           String @id @default(cuid())
+  listingId    String
+  listing      Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reason       String
+  status       ReviewStatus @default(PENDING)
+  submittedAt  DateTime @default(now())
+  reviewedAt   DateTime?
+
+  @@index([status, submittedAt])
 }

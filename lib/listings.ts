@@ -1,4 +1,5 @@
 import { localeFrom, translator, type Locale } from "./i18n.ts";
+import { inCoverage, locations } from "./locations.ts";
 
 export const types = ["Private room", "Studio", "Shared room"] as const;
 export const amenities = ["Wi-Fi", "Air conditioning", "Kitchen", "Laundry"] as const;
@@ -58,9 +59,11 @@ export function distance(a: { lat: number; lng: number }, b: { lat: number; lng:
 
 export function destination(p: URLSearchParams) {
   const point = p.get("point")?.split(",").map(Number);
-  if (point?.length === 2 && point[0] >= 16.04 && point[0] <= 16.10 && point[1] >= 108.13 && point[1] <= 108.22) {
+  if (point?.length === 2 && inCoverage(point[0], point[1])) {
     return { lat: point[0], lng: point[1], name: "Selected map location" };
   }
+  const location = locations.find(place => place.id === p.get("location"));
+  if (location) return location;
   const campus = p.get("campus");
   return campus !== null && /^[0-2]$/.test(campus) ? campuses[Number(campus)] : undefined;
 }

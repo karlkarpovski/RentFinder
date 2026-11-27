@@ -23,6 +23,9 @@ test("radius applies only with a valid destination", () => {
   assert.equal(ids("point=0,0&radius=0.5").length, 4);
   assert.ok(destination(new URLSearchParams("point=16.07,108.17")));
   assert.equal(distance(rooms[0],rooms[0]), 0);
+  assert.deepEqual(ids("location=me-suot&radius=0.1"), ["me-suot"]);
+  assert.equal(destination(new URLSearchParams("location=unlisted")), undefined);
+  assert.equal(destination(new URLSearchParams("point=16.07,108.29")), undefined);
 });
 
 test("sorts by price and by distance from a selected campus", () => {

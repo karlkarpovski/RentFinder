@@ -6,6 +6,14 @@ export function localeFrom(value: unknown): Locale {
 }
 
 export const messages: Record<string, readonly [string, string]> = {
+  "Find a location": ["Tìm địa điểm", "Найти место"],
+  "Street or neighbourhood": ["Đường hoặc khu vực", "Улица или район"],
+  "No matching places in the Đà Nẵng catalog.": ["Không tìm thấy địa điểm phù hợp trong danh mục Đà Nẵng.", "В каталоге Дананга нет подходящих мест."],
+  "Choose a map point to measure straight-line distance.": ["Chọn một điểm trên bản đồ để đo khoảng cách theo đường thẳng.", "Выберите точку на карте для расчёта расстояния по прямой."],
+  "Use city centre": ["Chọn trung tâm thành phố", "Выбрать центр города"],
+  "Send report": ["Gửi báo cáo", "Отправить жалобу"],
+  "Report queued for review.": ["Đã gửi báo cáo để xem xét.", "Жалоба отправлена на проверку."],
+  "Could not send the report.": ["Không thể gửi báo cáo.", "Не удалось отправить жалобу."],
   "{source} · Checked {date}": ["{source} · Đã kiểm tra {date}", "{source} · Проверено {date}"],
   "Reported available": ["Nguồn báo còn phòng", "Источник сообщает, что жильё доступно"],
   "Reported unavailable": ["Nguồn báo hết phòng", "Источник сообщает, что жильё недоступно"],

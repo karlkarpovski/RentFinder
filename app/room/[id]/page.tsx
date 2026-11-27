@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowUpRight, MapPin } from "lucide-react";
 import { destination, distance, money } from "../../../lib/listings";
 import Report from "./report";
 
-import { getRoom } from "../../../lib/catalog";
+import { databaseConfigured, getRoom } from "../../../lib/catalog";
 
 export default async function RoomPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -50,7 +50,7 @@ export default async function RoomPage({ params, searchParams }: {
       <section className="detail-card"><h2>{t("Room details")}</h2>{listing.description && <p>{t(listing.description)}</p>}
         <dl>{data.map(([label,value]) => <div key={label}><dt>{t(label)}</dt><dd>{t(value)}</dd></div>)}</dl>
         {publicSource && <a className="primary" href={publicSource} target="_blank" rel="noopener noreferrer">{t(listing.demo ? "Open demo source" : "Open original post")} <ArrowUpRight size={16} aria-hidden="true"/></a>}
-        <Report id={listing.id} locale={locale}/>
+        <Report id={listing.id} locale={locale} persistent={databaseConfigured()}/>
       </section>
     </div>
   </main>;

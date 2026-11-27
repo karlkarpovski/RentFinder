@@ -36,13 +36,19 @@ Create a disposable database named `rentfinder_test`. In the test shell, point b
 - Search for `Me Suot`, `Liên Chiểu`, `UEd`, or `Duy Tan`. Open Filters to set a VND budget, room type, amenity, or radius. Select a campus or diagram point before setting a radius. The URL stores search state.
 - Open a room to see sample source details, availability and timestamps. The source link opens a fictional post. Saving a report stores the chosen reason in the current browser.
 - Bookmark a room and open Saved. Select up to three rooms with the Compare checkboxes. Unknown charges remain visible as unknown.
-- The map panel is a schematic, with approximate fixture pins and straight-line distances.
+- The interactive map shows approximate fixture pins and measures straight-line distance from a campus, a selected map point, or a place in the curated Đà Nẵng street and neighbourhood catalog. The place picker uses local data and leaves unsupported addresses unmatched.
+
+## Source operations
+
+With PostgreSQL configured, listing reports enter a private review queue. Set `ADMIN_USERNAME` and a random `ADMIN_PASSWORD` of at least 20 characters to enable `/admin`. Use HTTPS outside localhost. The panel can pause sources, enqueue demo scans, inspect attempts, review stale listings and possible duplicates, moderate suggested links, and approve removal requests. Approving a removal hides the listing from discovery and the public API. An operator can restore it.
+
+The map defaults to OpenStreetMap's standard raster tiles for light use. Requests come directly from the browser as the map is viewed and follow browser caching. Set all three `MAP_TILE_*` values to switch raster providers. Review the provider's terms and quotas before deploying. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
 
 ## Architecture and implementation plan
 
 1. **Discovery.** A Next.js App Router frontend consumes typed fixtures and a shared search module. Local storage handles bookmarks and report previews. The room list stays beside a campus diagram on desktop and switches by tab on mobile. The sage and teal surfaces use inset search fields, raised listing cards, and visible control borders.
 2. **Persistence and ingestion.** Prisma stores the catalog, queue, attempts, provenance, and duplicate candidates in PostgreSQL. The separate worker imports fixture pages and applies source-level freshness rules. The submission API queues allowlisted links for manual review. A live adapter requires documented access and reuse rights.
-3. **Maps and operations.** Replace the schematic through a map provider interface. Add coverage-aware geocoding, server-side reports, stale and duplicate review, and authenticated and authorized administration.
+3. **Maps and operations.** Leaflet renders configurable tiles with attribution. The curated location picker and map selection share the city's coverage bounds. PostgreSQL stores reports and review decisions, and operators manage sources and moderation through protected pages.
 4. **Hardening.** Validate ingestion and authorization, verify accessibility and performance against the production stack, and document deployment and source operations.
 
 ## Asset credits

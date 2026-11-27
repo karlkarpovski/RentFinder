@@ -1,3 +1,4 @@
+import { takeBudget } from "../../../lib/request-budget";
 import { database } from "../../../lib/db";
 import { canonicalSubmission, readSubmissionBody, submissionHosts } from "../../../lib/submissions";
 
@@ -15,16 +16,7 @@ export async function POST(request: Request) {
 
   try {
     const accepted = await database().$transaction(async tx => {
-      const budget = await tx.$queryRaw<{ count: number }[]>`
-        INSERT INTO "RequestBudget" ("key", "windowStart", "count")
-        VALUES ('link-submission', NOW(), 1)
-        ON CONFLICT ("key") DO UPDATE SET
-          "windowStart" = CASE WHEN "RequestBudget"."windowStart" <= NOW() - INTERVAL '1 minute' THEN NOW() ELSE "RequestBudget"."windowStart" END,
-          "count" = CASE WHEN "RequestBudget"."windowStart" <= NOW() - INTERVAL '1 minute' THEN 1 ELSE "RequestBudget"."count" + 1 END
-        WHERE "RequestBudget"."windowStart" <= NOW() - INTERVAL '1 minute' OR "RequestBudget"."count" < 20
-        RETURNING "count"
-      `;
-      if (!budget.length) return false;
+      if (!await takeBudget(tx, "link-submission", 20)) return false;
       await tx.linkSubmission.upsert({ where: { canonicalUrl: url }, create: { canonicalUrl: url }, update: {} });
       return true;
     });
