@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { destination, distance, rooms, searchRooms } from "../lib/listings.ts";
+import { localeFrom, resultCount, translator } from "../lib/i18n.ts";
 
 const ids = (query: string) => searchRooms(new URLSearchParams(query)).map(room => room.id);
 
@@ -27,4 +28,18 @@ test("radius applies only with a valid destination", () => {
 test("sorts by price and by distance from a selected campus", () => {
   assert.equal(ids("sort=price")[0], "ton-duc-thang");
   assert.equal(ids("campus=1&sort=distance")[0], "nguyen-luong-bang");
+});
+
+test("localized search adds translations while retaining original place names and filter values", () => {
+  assert.deepEqual(ids("lang=ru&q=Дуй+Тан&type=Private+room"), ["ha-huy-tap"]);
+  assert.deepEqual(ids("lang=vi&q=Đại+học+Bách+khoa"), ["nguyen-luong-bang"]);
+  assert.deepEqual(ids("lang=ru&q=Me+Suot"), ["me-suot"]);
+});
+
+test("locale defaults, interpolation and Russian result counts", () => {
+  assert.equal(localeFrom("unsupported"), "en");
+  assert.equal(translator("vi")("From {name}", { name: "UEd" }), "Từ UEd");
+  assert.equal(resultCount("ru", 1, false), "Найдено 1 объявление");
+  assert.equal(resultCount("ru", 4, false), "Найдено 4 объявления");
+  assert.equal(resultCount("ru", 11, true), "Сохранено 11 объявлений");
 });

@@ -15,6 +15,7 @@ Open [http://localhost:3000](http://localhost:3000). Run `npm test` for the sear
 
 ## Explore the prototype
 
+- Choose English, Tiếng Việt, or Русский in the language menu. Shared links retain the selected language, and rental prices remain in VND.
 - Search for `Me Suot`, `Liên Chiểu`, `UEd`, or `Duy Tan`. Open Filters to set a VND budget, room type, amenity, or radius. Select a campus or diagram point before setting a radius. The URL stores search state.
 - Open a room to see sample source details, availability and timestamps. The source link opens a fictional post. Saving a report stores the chosen reason in the current browser.
 - Bookmark a room and open Saved. Select up to three rooms with the Compare checkboxes. Unknown charges remain visible as unknown.

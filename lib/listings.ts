@@ -1,3 +1,5 @@
+import { localeFrom, translator, type Locale } from "./i18n.ts";
+
 export const types = ["Private room", "Studio", "Shared room"] as const;
 export const amenities = ["Wi-Fi", "Air conditioning", "Kitchen", "Laundry"] as const;
 export const campuses = [
@@ -21,7 +23,8 @@ export const rooms: Room[] = [
 ];
 
 export const normalize = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d").trim();
-export const money = (amount: number | null) => amount === null ? "Unknown" : new Intl.NumberFormat("vi-VN").format(amount) + " ₫";
+export const money = (amount: number | null, locale: Locale = "en") =>
+  amount === null ? translator(locale)("Unknown") : new Intl.NumberFormat(locale === "en" ? "vi" : locale).format(amount) + " ₫";
 
 export function distance(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const rad = Math.PI / 180;
@@ -39,13 +42,15 @@ export function destination(p: URLSearchParams) {
 }
 
 export function searchRooms(p: URLSearchParams) {
+  const t = translator(localeFrom(p.get("lang")));
   const terms = normalize(p.get("q") ?? "").split(/\s+/).filter(Boolean);
   const min = numericFilter(p, "min");
   const max = numericFilter(p, "max");
   const radius = numericFilter(p, "radius");
   const origin = destination(p);
   const result = rooms.filter(room => {
-    const haystack = normalize([room.title, room.address, room.district, campuses[room.campus].name, "Đà Nẵng", "Vietnam"].join(" "));
+    const places = [room.title, room.address, room.district, campuses[room.campus].name, "Đà Nẵng", "Vietnam"];
+    const haystack = normalize([...places, ...places.map(place => t(place))].join(" "));
     return terms.every(term => haystack.includes(term))
       && (min === null || (room.rent !== null && room.rent >= min))
       && (max === null || (room.rent !== null && room.rent <= max))
